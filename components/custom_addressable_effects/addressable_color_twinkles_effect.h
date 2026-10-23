@@ -17,6 +17,7 @@ enum ColorTwinklesPaletteType {
   COLOR_TWINKLES_PALETTE_OCEAN_COLORS,
   COLOR_TWINKLES_PALETTE_FOREST_COLORS,
   COLOR_TWINKLES_PALETTE_LAVA_COLORS,
+  COLOR_TWINKLES_PALETTE_HALLOWEEN_COLORS,
 };
 
 class AddressableColorTwinklesEffect : public AddressableLightEffect {
@@ -294,6 +295,26 @@ class AddressableColorTwinklesEffect : public AddressableLightEffect {
         palette_[13] = Color(170, 0, 0);
         palette_[14] = Color(128, 0, 0);
         palette_[15] = Color(96, 0, 0);
+        break;
+
+      case COLOR_TWINKLES_PALETTE_HALLOWEEN_COLORS:
+        // Pumpkin orange, witch purple, a touch of toxic green
+        palette_[0] = Color(255, 80, 0);     // Orange
+        palette_[1] = Color(255, 110, 0);
+        palette_[2] = Color(220, 60, 0);
+        palette_[3] = Color(128, 0, 200);    // Purple
+        palette_[4] = Color(96, 0, 160);
+        palette_[5] = Color(160, 0, 255);
+        palette_[6] = Color(255, 80, 0);
+        palette_[7] = Color(80, 255, 0);     // Toxic green
+        palette_[8] = Color(255, 110, 0);
+        palette_[9] = Color(128, 0, 200);
+        palette_[10] = Color(220, 60, 0);
+        palette_[11] = Color(96, 0, 160);
+        palette_[12] = Color(255, 80, 0);
+        palette_[13] = Color(160, 0, 255);
+        palette_[14] = Color(255, 110, 0);
+        palette_[15] = Color(128, 0, 200);
         break;
     }
   }

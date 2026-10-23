@@ -1,0 +1,61 @@
+# Compile test: every effect of the collection on a WS2812 strip.
+#   .venv/bin/esphome compile tests/test_effects.yaml
+esphome:
+  name: test-addressable-effects
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [custom_addressable_effects]
+
+custom_addressable_effects:
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: strip
+    name: "Strip"
+    pin: GPIO13
+    num_leds: 28
+    chipset: WS2812
+    rgb_order: GRB
+    effects:
+      - addressable_stars:
+          name: "Stars"
+      - addressable_christmas:
+          name: "Christmas"
+      - addressable_twinklefox:
+          name: "TwinkleFox Halloween"
+          palette: halloween_colors
+      - addressable_color_twinkles:
+          name: "Color Twinkles Halloween"
+          palette: halloween_colors
+      - addressable_eyes:
+          name: "Eyes"
+      - addressable_eyes:
+          name: "Red eyes on black"
+          max_eyes: 3
+          eye_gap: 0
+          background_level: 0%
+          color:
+            red: 100%
+            green: 0%
+            blue: 0%
+      - addressable_lightning:
+          name: "Lightning"
+      - addressable_lightning:
+          name: "Storm"
+          min_interval: 500ms
+          max_interval: 3s
+          max_flashes: 5
+          color:
+            red: 80%
+            green: 85%
+            blue: 100%

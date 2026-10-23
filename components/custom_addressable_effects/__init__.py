@@ -31,6 +31,17 @@ CONF_FADE_OUT_SPEED = "fade_out_speed"
 CONF_DENSITY = "density"
 CONF_COLOR_TWINKLES_PALETTE = "palette"
 
+# Eyes configuration
+CONF_MAX_EYES = "max_eyes"
+CONF_SPAWN_PROBABILITY = "spawn_probability"
+CONF_EYE_GAP = "eye_gap"
+CONF_BACKGROUND_LEVEL = "background_level"
+
+# Lightning configuration
+CONF_MIN_INTERVAL = "min_interval"
+CONF_MAX_INTERVAL = "max_interval"
+CONF_MAX_FLASHES = "max_flashes"
+
 light_ns = cg.esphome_ns.namespace("light")
 AddressableStarsEffect = light_ns.class_("AddressableStarsEffect", AddressableLightEffect)
 
@@ -40,6 +51,10 @@ AddressableColorStarsEffectColor = light_ns.struct("AddressableColorStarsEffectC
 AddressableChristmasEffect = light_ns.class_("AddressableChristmasEffect", AddressableLightEffect)
 AddressableTwinkleFoxEffect = light_ns.class_("AddressableTwinkleFoxEffect", AddressableLightEffect)
 AddressableColorTwinklesEffect = light_ns.class_("AddressableColorTwinklesEffect", AddressableLightEffect)
+AddressableEyesEffect = light_ns.class_("AddressableEyesEffect", AddressableLightEffect)
+AddressableEyesEffectColor = light_ns.struct("AddressableEyesEffectColor")
+AddressableLightningEffect = light_ns.class_("AddressableLightningEffect", AddressableLightEffect)
+AddressableLightningEffectColor = light_ns.struct("AddressableLightningEffectColor")
 
 # TwinkleFox palette enum
 TwinkleFoxPaletteType = light_ns.enum("TwinkleFoxPaletteType")
@@ -54,6 +69,7 @@ TWINKLEFOX_PALETTES = {
     "ice_colors": TwinkleFoxPaletteType.PALETTE_ICE_COLORS,
     "fairy_light": TwinkleFoxPaletteType.PALETTE_FAIRY_LIGHT,
     "retro_c9": TwinkleFoxPaletteType.PALETTE_RETRO_C9,
+    "halloween_colors": TwinkleFoxPaletteType.PALETTE_HALLOWEEN_COLORS,
 }
 
 # ColorTwinkles palette enum
@@ -67,10 +83,34 @@ COLOR_TWINKLES_PALETTES = {
     "ocean_colors": ColorTwinklesPaletteType.COLOR_TWINKLES_PALETTE_OCEAN_COLORS,
     "forest_colors": ColorTwinklesPaletteType.COLOR_TWINKLES_PALETTE_FOREST_COLORS,
     "lava_colors": ColorTwinklesPaletteType.COLOR_TWINKLES_PALETTE_LAVA_COLORS,
+    "halloween_colors": ColorTwinklesPaletteType.COLOR_TWINKLES_PALETTE_HALLOWEEN_COLORS,
 }
 
 
 CONFIG_SCHEMA = cv.All(cv.Schema({}))
+
+
+def _rgbw_schema(default):
+    """Colour option shared by several effects. All channels at 0 = use the light's colour."""
+    return cv.Schema(
+        {
+            cv.Optional(CONF_RED, default=default[0]): cv.percentage,
+            cv.Optional(CONF_GREEN, default=default[1]): cv.percentage,
+            cv.Optional(CONF_BLUE, default=default[2]): cv.percentage,
+            cv.Optional(CONF_WHITE, default=0): cv.percentage,
+        }
+    )
+
+
+def _rgbw_struct(struct, color_conf):
+    return cg.StructInitializer(
+        struct,
+        ("r", int(round(color_conf[CONF_RED] * 255))),
+        ("g", int(round(color_conf[CONF_GREEN] * 255))),
+        ("b", int(round(color_conf[CONF_BLUE] * 255))),
+        ("w", int(round(color_conf[CONF_WHITE] * 255))),
+    )
+
 
 @register_addressable_effect(
     "addressable_stars",
@@ -175,4 +215,53 @@ async def addressable_color_twinkles_effect_to_code(config, effect_id):
     cg.add(var.set_fade_out_speed(config[CONF_FADE_OUT_SPEED]))
     cg.add(var.set_density(config[CONF_DENSITY]))
     cg.add(var.set_palette(config[CONF_COLOR_TWINKLES_PALETTE]))
+    return var
+
+
+@register_addressable_effect(
+    "addressable_eyes",
+    AddressableEyesEffect,
+    "Eyes",
+    {
+        cv.Optional(CONF_MAX_EYES, default=2): cv.int_range(min=1, max=4),
+        cv.Optional(CONF_SPAWN_PROBABILITY, default="40%"): cv.percentage,
+        cv.Optional(CONF_EYE_GAP, default=1): cv.int_range(min=0, max=4),
+        cv.Optional(CONF_BACKGROUND_LEVEL, default="15%"): cv.percentage,
+        cv.Optional(CONF_COLOR, default={}): _rgbw_schema((1.0, 0.4, 0.0)),
+    },
+)
+async def addressable_eyes_effect_to_code(config, effect_id):
+    var = cg.new_Pvariable(effect_id, config[CONF_NAME])
+    cg.add(var.set_max_eyes(config[CONF_MAX_EYES]))
+    cg.add(var.set_spawn_probability(config[CONF_SPAWN_PROBABILITY]))
+    cg.add(var.set_eye_gap(config[CONF_EYE_GAP]))
+    cg.add(var.set_background_level(config[CONF_BACKGROUND_LEVEL]))
+    cg.add(var.set_color(_rgbw_struct(AddressableEyesEffectColor, config[CONF_COLOR])))
+    return var
+
+
+def _validate_lightning_intervals(config):
+    if config[CONF_MAX_INTERVAL] < config[CONF_MIN_INTERVAL]:
+        raise cv.Invalid(f"{CONF_MAX_INTERVAL} must be greater than or equal to {CONF_MIN_INTERVAL}")
+    return config
+
+
+@register_addressable_effect(
+    "addressable_lightning",
+    AddressableLightningEffect,
+    "Lightning",
+    {
+        cv.Optional(CONF_MIN_INTERVAL, default="2s"): cv.positive_time_period_milliseconds,
+        cv.Optional(CONF_MAX_INTERVAL, default="8s"): cv.positive_time_period_milliseconds,
+        cv.Optional(CONF_MAX_FLASHES, default=3): cv.int_range(min=1, max=5),
+        cv.Optional(CONF_COLOR, default={}): _rgbw_schema((0.0, 0.0, 0.0)),
+    },
+    _validate_lightning_intervals,
+)
+async def addressable_lightning_effect_to_code(config, effect_id):
+    var = cg.new_Pvariable(effect_id, config[CONF_NAME])
+    cg.add(var.set_min_interval(config[CONF_MIN_INTERVAL]))
+    cg.add(var.set_max_interval(config[CONF_MAX_INTERVAL]))
+    cg.add(var.set_max_flashes(config[CONF_MAX_FLASHES]))
+    cg.add(var.set_color(_rgbw_struct(AddressableLightningEffectColor, config[CONF_COLOR])))
     return var

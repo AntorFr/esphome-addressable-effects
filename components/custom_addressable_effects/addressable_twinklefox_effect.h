@@ -29,6 +29,7 @@ enum TwinkleFoxPaletteType {
   PALETTE_ICE_COLORS,
   PALETTE_FAIRY_LIGHT,
   PALETTE_RETRO_C9,
+  PALETTE_HALLOWEEN_COLORS,
 };
 
 class AddressableTwinkleFoxEffect : public AddressableLightEffect {
@@ -132,6 +133,9 @@ class AddressableTwinkleFoxEffect : public AddressableLightEffect {
         break;
       case PALETTE_RETRO_C9:
         this->set_retro_c9_palette();
+        break;
+      case PALETTE_HALLOWEEN_COLORS:
+        this->set_halloween_palette();
         break;
       default:
         this->set_party_palette();
@@ -382,6 +386,26 @@ class AddressableTwinkleFoxEffect : public AddressableLightEffect {
     palette_[13] = Color(255, 0, 128);
     palette_[14] = Color(255, 255, 255); // White
     palette_[15] = Color(255, 255, 255);
+  }
+
+  void set_halloween_palette() {
+    // Pumpkin orange, witch purple, a touch of toxic green
+    palette_[0] = Color(255, 80, 0);    // Orange
+    palette_[1] = Color(255, 80, 0);
+    palette_[2] = Color(255, 110, 0);
+    palette_[3] = Color(220, 60, 0);
+    palette_[4] = Color(128, 0, 200);   // Purple
+    palette_[5] = Color(128, 0, 200);
+    palette_[6] = Color(96, 0, 160);
+    palette_[7] = Color(160, 0, 255);
+    palette_[8] = Color(255, 80, 0);    // Orange
+    palette_[9] = Color(255, 110, 0);
+    palette_[10] = Color(220, 60, 0);
+    palette_[11] = Color(128, 0, 200);  // Purple
+    palette_[12] = Color(96, 0, 160);
+    palette_[13] = Color(160, 0, 255);
+    palette_[14] = Color(80, 255, 0);   // Toxic green
+    palette_[15] = Color(255, 80, 0);
   }
 };
 

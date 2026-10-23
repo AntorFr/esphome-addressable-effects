@@ -25,7 +25,7 @@ light:
     pin: GPIO13
     num_leds: 28
     chipset: WS2812
-    rgb_order: GRB
+    channel_colors: GRB
     effects:
       - addressable_stars:
           name: "Stars"

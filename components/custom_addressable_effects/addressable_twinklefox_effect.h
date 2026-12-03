@@ -30,6 +30,11 @@ enum TwinkleFoxPaletteType {
   PALETTE_FAIRY_LIGHT,
   PALETTE_RETRO_C9,
   PALETTE_HALLOWEEN_COLORS,
+  PALETTE_RED_GREEN_WHITE,
+  PALETTE_RED_WHITE,
+  PALETTE_BLUE_WHITE,
+  PALETTE_HEAT_COLORS,
+  PALETTE_CLOUD_COLORS,
 };
 
 class AddressableTwinkleFoxEffect : public AddressableLightEffect {
@@ -136,6 +141,21 @@ class AddressableTwinkleFoxEffect : public AddressableLightEffect {
         break;
       case PALETTE_HALLOWEEN_COLORS:
         this->set_halloween_palette();
+        break;
+      case PALETTE_RED_GREEN_WHITE:
+        this->set_palette_hex(RED_GREEN_WHITE);
+        break;
+      case PALETTE_RED_WHITE:
+        this->set_palette_hex(RED_WHITE);
+        break;
+      case PALETTE_BLUE_WHITE:
+        this->set_palette_hex(BLUE_WHITE);
+        break;
+      case PALETTE_HEAT_COLORS:
+        this->set_palette_hex(HEAT_COLORS);
+        break;
+      case PALETTE_CLOUD_COLORS:
+        this->set_palette_hex(CLOUD_COLORS);
         break;
       default:
         this->set_party_palette();
@@ -386,6 +406,29 @@ class AddressableTwinkleFoxEffect : public AddressableLightEffect {
     palette_[13] = Color(255, 0, 128);
     palette_[14] = Color(255, 255, 255); // White
     palette_[15] = Color(255, 255, 255);
+  }
+
+  // The palettes below are FastLED's own (TwinkleFOX demo, HeatColors_p, CloudColors_p),
+  // copied entry for entry. CRGB::Gray is 0x808080 and CRGB::Green 0x008000.
+  static constexpr uint32_t RED_GREEN_WHITE[16] = {
+      0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF0000,
+      0xFF0000, 0xFF0000, 0x808080, 0x808080, 0x008000, 0x008000, 0x008000, 0x008000};
+  static constexpr uint32_t RED_WHITE[16] = {
+      0xFF0000, 0xFF0000, 0x808080, 0x808080, 0xFF0000, 0xFF0000, 0x808080, 0x808080,
+      0xFF0000, 0xFF0000, 0x808080, 0x808080, 0xFF0000, 0xFF0000, 0x808080, 0x808080};
+  static constexpr uint32_t BLUE_WHITE[16] = {
+      0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF,
+      0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x0000FF, 0x808080, 0x808080, 0x808080};
+  static constexpr uint32_t HEAT_COLORS[16] = {
+      0x000000, 0x330000, 0x660000, 0x990000, 0xCC0000, 0xFF0000, 0xFF3300, 0xFF6600,
+      0xFF9900, 0xFFCC00, 0xFFFF00, 0xFFFF33, 0xFFFF66, 0xFFFF99, 0xFFFFCC, 0xFFFFFF};
+  static constexpr uint32_t CLOUD_COLORS[16] = {
+      0x0000FF, 0x00008B, 0x00008B, 0x00008B, 0x00008B, 0x00008B, 0x00008B, 0x00008B,
+      0x0000FF, 0x00008B, 0x87CEEB, 0x87CEEB, 0xADD8E6, 0xFFFFFF, 0xADD8E6, 0x87CEEB};
+
+  void set_palette_hex(const uint32_t (&hex)[16]) {
+    for (int i = 0; i < 16; i++)
+      palette_[i] = Color((hex[i] >> 16) & 0xFF, (hex[i] >> 8) & 0xFF, hex[i] & 0xFF);
   }
 
   void set_halloween_palette() {

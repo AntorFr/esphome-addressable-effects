@@ -36,6 +36,12 @@ light:
           name: "Eyes"
       - addressable_lightning:
           name: "Lightning"
+      - addressable_confetti:
+          name: "Confetti"
+      - addressable_pride:
+          name: "Pride"
+      - addressable_sinelon:
+          name: "Sinelon"
 ```
 
 ## Available Effects
@@ -73,6 +79,11 @@ A twinkling effect inspired by the FastLED TwinkleFox pattern. LEDs randomly twi
 | `fairy_light` | Warm white incandescent look |
 | `retro_c9` | Classic C9 Christmas bulb colors |
 | `halloween_colors` | Pumpkin orange, witch purple, a touch of toxic green |
+| `red_green_white` | Mostly red, green and a little white (FastLED TwinkleFOX) |
+| `red_white` | Red and white candy cane stripes (FastLED TwinkleFOX) |
+| `blue_white` | Mostly blue with white accents (FastLED TwinkleFOX) |
+| `heat_colors` | Black through red, orange, yellow to white (FastLED `HeatColors_p`) |
+| `cloud_colors` | Dark blues with sky blue and white (FastLED `CloudColors_p`) |
 
 ### Color Twinkles
 
@@ -83,9 +94,10 @@ LEDs twinkle with colors from a selected palette, smoothly fading in and out.
     name: "Color Twinkles"
     palette: rainbow_colors    # Color palette (see below)
     starting_brightness: 64    # Initial brightness when a twinkle starts (0-255, default: 64)
-    fade_in_speed: 8           # Speed of fade in (0-255, default: 8)
-    fade_out_speed: 4          # Speed of fade out (0-255, default: 4)
-    density: 80                # Probability of new twinkles (0-255, default: 80)
+    fade_in_speed: 32          # Speed of fade in (0-255, default: 32)
+    fade_out_speed: 20         # Speed of fade out (0-255, default: 20)
+    density: 255               # Probability of new twinkles (0-255, default: 255)
+    glitter: 0                 # Chance per frame (25/s) that one LED flashes white (0-255, default: 0)
 ```
 
 #### Available Palettes
@@ -193,6 +205,40 @@ touch feedback).
       blue: 100%
 ```
 
+### Confetti
+
+FastLED's "confetti" demo: random coloured speckles that blink in and fade smoothly, their
+hue drifting slowly around the colour wheel. Runs at ~60 frames per second.
+
+```yaml
+- addressable_confetti:
+    name: "Confetti"
+    fade: 10                   # How much every LED fades each frame (1-255, default: 10)
+    hue_speed: 10              # Hue drift, in turns of the colour wheel per minute (default: 10)
+```
+
+### Pride
+
+Mark Kriegsman's "Pride2015" (FastLED demo): ever-changing rainbow waves whose hue
+spread, saturation and brightness ripples drift at their own slow tempos. No options.
+
+```yaml
+- addressable_pride:
+    name: "Pride"
+```
+
+### Sinelon
+
+FastLED's "sinelon" demo: a coloured dot sweeping back and forth with a fading trail.
+
+```yaml
+- addressable_sinelon:
+    name: "Sinelon"
+    bpm: 15                    # Sweeps per minute (default: 15)
+    fade: 20                   # How much the trail fades each frame (1-255, default: 20)
+    hue_speed: 10              # Hue drift, in turns of the colour wheel per minute (default: 10)
+```
+
 ## Development
 
 `tests/test_effects.yaml` declares every effect on a WS2812 strip. Compile it against
@@ -269,7 +315,7 @@ light:
 
 ## Compatibility
 
-- ESPHome 2025.11.0 and later
+- ESPHome 2025.11.0 and later (last compiled with 2026.11.2, on ESP32 and ESP8266)
 - Works with all addressable LED platforms (neopixelbus, fastled_clockless, esp32_rmt_led_strip, etc.)
 - Tested on ESP8266 and ESP32
 

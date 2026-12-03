@@ -59,3 +59,29 @@ light:
             red: 80%
             green: 85%
             blue: 100%
+      - addressable_twinklefox:
+          name: "TwinkleFox Red Green White"
+          palette: red_green_white
+      - addressable_twinklefox:
+          name: "TwinkleFox Red White"
+          palette: red_white
+      - addressable_twinklefox:
+          name: "TwinkleFox Blue White"
+          palette: blue_white
+      - addressable_twinklefox:
+          name: "TwinkleFox Heat"
+          palette: heat_colors
+      - addressable_twinklefox:
+          name: "TwinkleFox Cloud"
+          palette: cloud_colors
+      - addressable_color_twinkles:
+          name: "Color Twinkles Rainbow Glitter"
+          palette: rainbow_colors
+          glitter: 70
+      - addressable_confetti:
+          name: "Confetti"
+      - addressable_pride:
+          name: "Pride"
+      - addressable_sinelon:
+          name: "Sinelon"
+          bpm: 20

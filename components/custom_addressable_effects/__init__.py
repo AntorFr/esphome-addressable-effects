@@ -30,6 +30,12 @@ CONF_FADE_IN_SPEED = "fade_in_speed"
 CONF_FADE_OUT_SPEED = "fade_out_speed"
 CONF_DENSITY = "density"
 CONF_COLOR_TWINKLES_PALETTE = "palette"
+CONF_GLITTER = "glitter"
+
+# Confetti / Sinelon configuration
+CONF_FADE = "fade"
+CONF_HUE_SPEED = "hue_speed"
+CONF_BPM = "bpm"
 
 # Eyes configuration
 CONF_MAX_EYES = "max_eyes"
@@ -55,6 +61,9 @@ AddressableEyesEffect = light_ns.class_("AddressableEyesEffect", AddressableLigh
 AddressableEyesEffectColor = light_ns.struct("AddressableEyesEffectColor")
 AddressableLightningEffect = light_ns.class_("AddressableLightningEffect", AddressableLightEffect)
 AddressableLightningEffectColor = light_ns.struct("AddressableLightningEffectColor")
+AddressableConfettiEffect = light_ns.class_("AddressableConfettiEffect", AddressableLightEffect)
+AddressablePrideEffect = light_ns.class_("AddressablePrideEffect", AddressableLightEffect)
+AddressableSinelonEffect = light_ns.class_("AddressableSinelonEffect", AddressableLightEffect)
 
 # TwinkleFox palette enum
 TwinkleFoxPaletteType = light_ns.enum("TwinkleFoxPaletteType")
@@ -70,6 +79,11 @@ TWINKLEFOX_PALETTES = {
     "fairy_light": TwinkleFoxPaletteType.PALETTE_FAIRY_LIGHT,
     "retro_c9": TwinkleFoxPaletteType.PALETTE_RETRO_C9,
     "halloween_colors": TwinkleFoxPaletteType.PALETTE_HALLOWEEN_COLORS,
+    "red_green_white": TwinkleFoxPaletteType.PALETTE_RED_GREEN_WHITE,
+    "red_white": TwinkleFoxPaletteType.PALETTE_RED_WHITE,
+    "blue_white": TwinkleFoxPaletteType.PALETTE_BLUE_WHITE,
+    "heat_colors": TwinkleFoxPaletteType.PALETTE_HEAT_COLORS,
+    "cloud_colors": TwinkleFoxPaletteType.PALETTE_CLOUD_COLORS,
 }
 
 # ColorTwinkles palette enum
@@ -206,6 +220,7 @@ async def addressable_twinklefox_effect_to_code(config, effect_id):
         cv.Optional(CONF_FADE_OUT_SPEED, default=20): cv.int_range(min=1, max=255),
         cv.Optional(CONF_DENSITY, default=255): cv.int_range(min=1, max=255),
         cv.Optional(CONF_COLOR_TWINKLES_PALETTE, default="rainbow_colors"): cv.enum(COLOR_TWINKLES_PALETTES, lower=True),
+        cv.Optional(CONF_GLITTER, default=0): cv.int_range(min=0, max=255),
     },
 )
 async def addressable_color_twinkles_effect_to_code(config, effect_id):
@@ -215,6 +230,7 @@ async def addressable_color_twinkles_effect_to_code(config, effect_id):
     cg.add(var.set_fade_out_speed(config[CONF_FADE_OUT_SPEED]))
     cg.add(var.set_density(config[CONF_DENSITY]))
     cg.add(var.set_palette(config[CONF_COLOR_TWINKLES_PALETTE]))
+    cg.add(var.set_glitter(config[CONF_GLITTER]))
     return var
 
 
@@ -264,4 +280,48 @@ async def addressable_lightning_effect_to_code(config, effect_id):
     cg.add(var.set_max_interval(config[CONF_MAX_INTERVAL]))
     cg.add(var.set_max_flashes(config[CONF_MAX_FLASHES]))
     cg.add(var.set_color(_rgbw_struct(AddressableLightningEffectColor, config[CONF_COLOR])))
+    return var
+
+
+@register_addressable_effect(
+    "addressable_confetti",
+    AddressableConfettiEffect,
+    "Confetti",
+    {
+        cv.Optional(CONF_FADE, default=10): cv.int_range(min=1, max=255),
+        cv.Optional(CONF_HUE_SPEED, default=10): cv.int_range(min=0, max=255),
+    },
+)
+async def addressable_confetti_effect_to_code(config, effect_id):
+    var = cg.new_Pvariable(effect_id, config[CONF_NAME])
+    cg.add(var.set_fade(config[CONF_FADE]))
+    cg.add(var.set_hue_speed(config[CONF_HUE_SPEED]))
+    return var
+
+
+@register_addressable_effect(
+    "addressable_pride",
+    AddressablePrideEffect,
+    "Pride",
+    {},
+)
+async def addressable_pride_effect_to_code(config, effect_id):
+    return cg.new_Pvariable(effect_id, config[CONF_NAME])
+
+
+@register_addressable_effect(
+    "addressable_sinelon",
+    AddressableSinelonEffect,
+    "Sinelon",
+    {
+        cv.Optional(CONF_BPM, default=15): cv.int_range(min=1, max=255),
+        cv.Optional(CONF_FADE, default=20): cv.int_range(min=1, max=255),
+        cv.Optional(CONF_HUE_SPEED, default=10): cv.int_range(min=0, max=255),
+    },
+)
+async def addressable_sinelon_effect_to_code(config, effect_id):
+    var = cg.new_Pvariable(effect_id, config[CONF_NAME])
+    cg.add(var.set_bpm(config[CONF_BPM]))
+    cg.add(var.set_fade(config[CONF_FADE]))
+    cg.add(var.set_hue_speed(config[CONF_HUE_SPEED]))
     return var

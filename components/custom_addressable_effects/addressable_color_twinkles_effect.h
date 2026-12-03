@@ -28,6 +28,7 @@ class AddressableColorTwinklesEffect : public AddressableLightEffect {
   void set_fade_in_speed(uint8_t speed) { fade_in_speed_ = speed; }
   void set_fade_out_speed(uint8_t speed) { fade_out_speed_ = speed; }
   void set_density(uint8_t density) { density_ = density; }
+  void set_glitter(uint8_t glitter) { glitter_ = glitter; }
   void set_palette(ColorTwinklesPaletteType palette) { palette_type_ = palette; }
 
   void start() override {
@@ -126,6 +127,11 @@ class AddressableColorTwinklesEffect : public AddressableLightEffect {
         it[pos].set_effect_data(starting_brightness_);
         set_pixel_direction(pos, GETTING_BRIGHTER);
       }
+    }
+
+    // Glitter: now and then one LED flashes white for a frame.
+    if (glitter_ > 0 && (random_uint32() % 256) < glitter_) {
+      it[random_uint32() % num_leds] = Color::WHITE;
     }
 
     it.schedule_show();
@@ -360,6 +366,7 @@ class AddressableColorTwinklesEffect : public AddressableLightEffect {
   size_t direction_flags_size_{0};
   uint8_t *color_indices_{nullptr};
   uint32_t last_update_{0};
+  uint8_t glitter_{0};
   
   Color palette_[16];
 };

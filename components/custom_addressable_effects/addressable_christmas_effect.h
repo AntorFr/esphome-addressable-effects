@@ -23,11 +23,11 @@ class AddressableChristmasEffect : public AddressableLightEffect {
   void apply(AddressableLight &it, const Color &current_color) override {
     for (int i = 0; i < it.size(); i++) {
       if(i % this->patern_size_ < this->bit_size_ ) 
-        it[i] = Color(255, 0, 18);
+        it[i] = Color(255, 0, 0);
       else if (i% this->patern_size_ < (this->bit_size_+ this->blank_size_))
         it[i] = Color::BLACK;
       else
-        it[i] = Color(0, 179, 44);
+        it[i] = Color(0, 179, 0);
     }
     it.schedule_show();
   }

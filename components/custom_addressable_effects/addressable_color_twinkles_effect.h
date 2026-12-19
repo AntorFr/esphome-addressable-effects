@@ -64,6 +64,9 @@ class AddressableColorTwinklesEffect : public AddressableLightEffect {
       delete[] color_indices_;
       color_indices_ = nullptr;
     }
+    // Hand the strip back to the light: without this the effect stays flagged active, so a plain
+    // colour or a turn-off is never written and the LEDs keep the last frame.
+    AddressableLightEffect::stop();
   }
 
   void apply(AddressableLight &it, const Color &current_color) override {
